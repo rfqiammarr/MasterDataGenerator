@@ -1,0 +1,80 @@
+using Microsoft.EntityFrameworkCore;
+using {{Namespace}}.Application.Common.Extensions;
+using {{Namespace}}.Application.Common.Responses;
+using {{Namespace}}.Application.DTOs.{{Entity}}s;
+using {{Namespace}}.Application.Interfaces.Repositories.Masters.{{Entity}}s;
+using {{Namespace}}.Domain.Entities;
+using {{Namespace}}.Infrastructure.Persistences.DataContext;
+
+namespace {{Namespace}}.Infrastructure.Repositories.Masters.{{Entity}}s;
+
+public sealed class {{Entity}}Repository(IAppDbContext _context) : I{{Entity}}Repository
+{
+    public async Task Create{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken)
+    {
+        await _context.{{Entity}}s.AddAsync(data, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task PermanentDelete{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken)
+    {
+        _context.{{Entity}}s.Remove(data);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<PaginatedListResponse<{{Entity}}Dto>> GetMany{{Entity}}sRepository(int pageNumber, int pageSize, CancellationToken cancellationToken)
+    {
+        var query = _context.{{Entity}}s
+          .AsNoTracking()
+          .Where(x => !x.IsDeleted)
+          .Select(x => new {{Entity}}Dto
+          {
+              {{Entity}}Id = x.{{Entity}}Id,
+              {{Entity}}Name = x.{{Entity}}Name,
+              CreatedAt = x.CreatedAt,
+              CreatedBy = x.CreatedBy,
+              Modified = x.Modified,
+              ModifiedBy = x.ModifiedBy
+          });
+
+        return await query
+            .OrderBy(x => x.{{Entity}}Name)
+            .ToPaginatedListAsync(pageNumber, pageSize, cancellationToken);
+    }
+
+    public async Task<{{Entity}}Dto?> GetOne{{Entity}}ByIdRepository(int id, CancellationToken cancellationToken)
+    {
+        return await _context.{{Entity}}s.AsNoTracking()
+        .Where(x => x.{{Entity}}Id == id && !x.IsDeleted)
+        .Select(x => new {{Entity}}Dto
+        {
+            {{Entity}}Id = x.{{Entity}}Id,
+            {{Entity}}Name = x.{{Entity}}Name,
+            CreatedAt = x.CreatedAt,
+            CreatedBy = x.CreatedBy,
+            Modified = x.Modified,
+            ModifiedBy = x.ModifiedBy
+        })
+        .SingleOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<{{Entity}}?> GetOne{{Entity}}ByIdForUpdateRepository(int id, CancellationToken cancellationToken)
+    {
+        return await _context.{{Entity}}s
+            .SingleOrDefaultAsync(
+                x => x.{{Entity}}Id == id && !x.IsDeleted,
+                cancellationToken);
+    }
+
+    public async Task Update{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken)
+    {
+        _context.{{Entity}}s.Update(data);
+        await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> Is{{Entity}}DataExistRepository(string name, CancellationToken cancellationToken)
+    {
+         return await _context.{{Entity}}s
+            .AnyAsync(x => x.{{Entity}}Name == name && !x.IsDeleted, cancellationToken);
+    }
+}

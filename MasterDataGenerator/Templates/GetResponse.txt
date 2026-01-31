@@ -1,0 +1,7 @@
+namespace {{Namespace}}.Api.Contracts.{{Entity}}s.Queries;
+
+public sealed record class Get{{Entity}}Response
+{
+    public int {{Entity}}Id { get; set; } 
+    public string {{Entity}}Name { get; set; } = string.Empty;
+}

@@ -1,0 +1,12 @@
+namespace {{Namespace}}.Application.DTOs.{{Entity}}s;
+
+public class {{Entity}}Dto
+{
+   public int {{Entity}}Id { get; set; }
+   public string {{Entity}}Name { get; set; }
+   public DateTime? CreatedAt { get; set; } = DateTime.UtcNow;
+   public string CreatedBy { get; set; } = default!;
+   public bool? IsDeleted { get; set; }
+   public DateTime? Modified { get; set; }
+   public string? ModifiedBy { get; set; } = default!;
+}

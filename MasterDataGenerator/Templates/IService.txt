@@ -1,0 +1,13 @@
+using {{Namespace}}.Application.DTOs.{{Entity}}s;
+using {{Namespace}}.Application.Common.Responses;
+
+namespace {{Namespace}}.Application.Interfaces.Services.Masters.{{Entity}}s;
+
+public interface I{{Entity}}Service
+{
+  Task<PaginatedListResponse<{{Entity}}Dto>> GetMany{{Entity}}sService(int pageNumber, int pageSize, CancellationToken cancellationToken);
+  Task<{{Entity}}Dto?> GetOne{{Entity}}Service(int id, CancellationToken cancellationToken);
+  Task<{{Entity}}Dto> Create{{Entity}}Service({{Entity}}Dto request, CancellationToken cancellationToken);
+  Task<{{Entity}}Dto> Update{{Entity}}Service({{Entity}}Dto request, CancellationToken cancellationToken);
+  Task Delete{{Entity}}Service(int id, CancellationToken cancellationToken);
+}

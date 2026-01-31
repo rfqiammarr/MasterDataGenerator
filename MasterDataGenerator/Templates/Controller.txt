@@ -1,0 +1,79 @@
+using {{Namespace}}.Application.Common.Responses;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using {{Namespace}}.Api.Areas.V1.Controllers;
+using {{Namespace}}.Application.Common.Constans;
+using {{Namespace}}.Application.Common.Responses;
+using {{Namespace}}.Application.Interfaces.Services.Masters.{{Entity}}s;
+using {{Namespace}}.Application.Services.Masters.Constants;
+using {{Namespace}}.Api.Contracts.Global.Queries;
+using {{Namespace}}.Api.Contracts.{{Entity}}s.Commands;
+using {{Namespace}}.Api.Contracts.{{Entity}}s.Queries;
+
+namespace {{Namespace}}.Api.Areas.V1.Controllers.Masters;
+
+[Authorize(Policy = ApiEndPoint.RequireManager)]
+public sealed class {{Entity}}Controller(I{{Entity}}Service _service) : ApiControllerBase
+{
+    [HttpGet]
+    [Produces(typeof(ListResponse<Get{{Entity}}Response>))]
+    public async Task<ActionResult<PaginatedListResponse<Get{{Entity}}Response>>> GetMany{{Entity}}s([FromQuery] PaginateRequest paginateRequest, CancellationToken cancellationToken)
+    {
+        var response = await _service.Get{{Entity}}sService(paginateRequest.PageNumber,paginateRequest.PageSize, cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpGet(ApiEndPoint.V1.RouteTemplateFor.Masters.{{Entity}}s.{{Entity}}Id)]
+    [Produces(typeof(Get{{Entity}}Response))]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<Get{{Entity}}Response>> GetOne{{Entity}}([FromRoute] int id, CancellationToken cancellationToken)
+    {
+        var response = await _service.GetOne{{Entity}}Service(id, cancellationToken);
+        return Ok(response);
+    }
+
+    [HttpPost]
+    [Consumes(ContentTypes.ApplicationJson)]
+    [Produces(typeof(Get{{Entity}}Response))]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<Get{{Entity}}Response>> Create{{Entity}}([FromBody] {{Entity}}Request request, CancellationToken cancellationToken)
+    {
+        var {{Entity}}Data = await _service.Create{{Entity}}Service(new()
+        {
+            {{Entity}}Name = request.{{Entity}}Name,
+        }, cancellationToken);
+
+        var response = new Get{{Entity}}Response
+        {
+            {{Entity}}Id = {{Entity}}Data.{{Entity}}Id,
+            {{Entity}}Name = {{Entity}}Data.{{Entity}}Name,
+        };
+
+        return CreatedAtAction(nameof(Create{{Entity}}), response);
+    }
+
+    [HttpPut(ApiEndPoint.V1.RouteTemplateFor.Masters.{{Entity}}s.{{Entity}}Id)]
+    [Consumes(ContentTypes.ApplicationJson)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Update{{Entity}}([FromRoute] int id, [FromBody] {{Entity}}Request request, CancellationToken cancellationToken)
+    {
+        await _service.Update{{Entity}}Service(new()
+        {
+            {{Entity}}Id = id,
+            {{Entity}}Name = request.{{Entity}}Name,
+        }, cancellationToken);
+        return NoContent();
+    }
+
+    [HttpDelete(ApiEndPoint.V1.RouteTemplateFor.Masters.{{Entity}}s.{{Entity}}Id)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete{{Entity}}([FromRoute] int id, CancellationToken cancellationToken)
+    {
+        await _service.Delete{{Entity}}Service(id, cancellationToken);
+        return NoContent();
+    }
+}

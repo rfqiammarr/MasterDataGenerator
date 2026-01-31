@@ -1,0 +1,6 @@
+namespace {{Namespace}}.Api.Contracts.{{Entity}}s.Queries;
+
+public sealed record class Get{{Entity}}Request
+{
+    public int {{Entity}}Id { get; set; }
+}

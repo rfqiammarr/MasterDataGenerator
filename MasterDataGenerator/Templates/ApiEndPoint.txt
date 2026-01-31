@@ -1,0 +1,19 @@
+namespace {{Namespace}}.Application.Services.Masters.{{Entity}}s;
+
+public static class ApiEndPoint
+{
+    public const string RequireManager = "RequireManager";
+    public static class V1
+    {
+        public static class RouteTemplateFor
+        {
+            public static class Masters
+            {
+                public static class {{Entity}}s
+                {
+                    public const string {{Entity}}Id = "{id}";
+                }
+            }
+        }
+    }
+}

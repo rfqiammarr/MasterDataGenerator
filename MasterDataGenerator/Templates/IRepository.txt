@@ -1,0 +1,16 @@
+using {{Namespace}}.Application.Common.Responses;
+using {{Namespace}}.Application.DTOs.{{Entity}};
+using {{Namespace}}.Domain.Entities;
+
+namespace {{Namespace}}.Application.Interfaces.Repositories.Masters.{{Entity}};
+
+public interface I{{Entity}}Repository
+{
+    Task<PaginatedListResponse<{{Entity}}Dto>> GetMany{{Entity}}sRepository(int pageNumber, int pageSize, CancellationToken cancellationToken);
+    Task<{{Entity}}Dto?> GetOne{{Entity}}ByIdRepository(int id, CancellationToken cancellationToken);
+    Task Create{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken);
+    Task Update{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken);
+    Task PermanentDelete{{Entity}}Repository({{Entity}} data, CancellationToken cancellationToken);
+    Task<bool> Is{{Entity}}DataExistRepository(string name, CancellationToken cancellationToken);
+    Task<{{Entity}}?> GetOne{{Entity}}ByIdForUpdateRepository(int id, CancellationToken cancellationToken);
+}

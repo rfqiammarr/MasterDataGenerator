@@ -1,0 +1,6 @@
+namespace {{Namespace}}.Api.Contracts.{{Entity}}s.Commands;
+
+public sealed record class {{Entity}}Request
+{
+    public string {{Entity}}Name { get; set; } = string.Empty;
+}

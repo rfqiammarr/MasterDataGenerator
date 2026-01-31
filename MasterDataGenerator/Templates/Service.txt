@@ -1,0 +1,94 @@
+using Microsoft.AspNetCore.Http;
+using {{Namespace}}.Application.Common.Exceptions;
+using {{Namespace}}.Application.Common.Helpers.GetClaims;
+using {{Namespace}}.Application.Common.Responses;
+using {{Namespace}}.Application.DTOs.{{Entity}}s;
+using {{Namespace}}.Application.Interfaces.Repositories.Masters.{{Entity}}s;
+using {{Namespace}}.Application.Interfaces.Services.Masters.{{Entity}}s;
+using {{Namespace}}.Domain.Entities;
+
+namespace {{Namespace}}.Application.Services.Masters.{{Entity}}s;
+
+public sealed class {{Entity}}Service(I{{Entity}}Repository _repository, IHttpContextAccessor _httpContextAccessor) : I{{Entity}}Service
+{
+    public async Task<{{Entity}}Dto> Create{{Entity}}Service({{Entity}}Dto request, CancellationToken cancellationToken)
+    {
+        var isExist = await _repository
+            .Is{{Entity}}DataExistRepository(
+                request.{{Entity}}Name,
+                cancellationToken);
+
+        if (isExist)
+            throw new BadRequestException("{{Entity}} already exists.");
+
+        var data = new {{Entity}}
+        {
+            {{Entity}}Name = request.{{Entity}}Name,
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = GetClaimFor.GetUsername(_httpContextAccessor)
+        };
+
+        await _repository
+            .Create{{Entity}}Repository(data, cancellationToken);
+
+        return new {{Entity}}Dto
+        {
+            {{Entity}}Id = data.{{Entity}}Id,
+            {{Entity}}Name = data.{{Entity}}Name,
+            CreatedAt = data.CreatedAt,
+            CreatedBy = data.CreatedBy
+        };
+    }
+
+    public async Task Delete{{Entity}}Service(int id, CancellationToken cancellationToken)
+    {
+        var data = await _repository
+            .GetOne{{Entity}}ByIdForUpdateRepository(id, cancellationToken);
+
+        if (data == null)
+            throw new BadRequestException("{{Entity}} not found.");
+
+        data.IsDeleted = true;
+        data.Modified = DateTime.UtcNow;
+        data.ModifiedBy = GetClaimFor.GetUsername(_httpContextAccessor);
+
+        await _repository.Update{{Entity}}Repository(data, cancellationToken);
+    }
+
+    public async Task<PaginatedListResponse<{{Entity}}Dto>> Get{{Entity}}sService(int pageNumber, int pageSize, CancellationToken cancellationToken)
+    {
+        return await _repository.GetMany{{Entity}}sRepository(pageNumber, pageSize, cancellationToken);
+    }
+
+    public async Task<{{Entity}}Dto?> GetOne{{Entity}}Service(int id, CancellationToken cancellationToken)
+    {
+        return await _repository.GetOne{{Entity}}ByIdRepository(id, cancellationToken);
+    }
+
+    public async Task<{{Entity}}Dto> Update{{Entity}}Service({{Entity}}Dto request, CancellationToken cancellationToken)
+    {
+        var data = await _repository
+            .GetOne{{Entity}}ByIdForUpdateRepository(
+                request.{{Entity}}Id, cancellationToken);
+
+        if (data is null)
+            throw new BadRequestException("{{Entity}} data not found.");
+
+        data.{{Entity}}Name = request.{{Entity}}Name;
+        data.Modified = DateTime.UtcNow;
+        data.ModifiedBy = GetClaimFor.GetUsername(_httpContextAccessor);
+
+        await _repository
+            .Update{{Entity}}Repository(data, cancellationToken);
+
+        return new {{Entity}}Dto
+        {
+            {{Entity}}Id = data.{{Entity}}Id,
+            {{Entity}}Name = data.{{Entity}}Name,
+            CreatedAt = data.CreatedAt,
+            CreatedBy = data.CreatedBy,
+            Modified = data.Modified,
+            ModifiedBy = data.ModifiedBy
+        };
+    }
+}

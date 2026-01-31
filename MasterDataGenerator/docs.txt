@@ -1,0 +1,7 @@
+cd D:\Work\ApiSkeletonSolution>
+
+& "C:\Users\rifqi\source\repos\MasterDataGenerator\MasterDataGenerator\bin\Release\net10.0\MasterDataGenerator.exe" generate Product
+
+-- publish:
+
+dotnet publish -c Release
